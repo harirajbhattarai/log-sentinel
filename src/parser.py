@@ -1,6 +1,7 @@
 from collections import Counter
 THRESHOLD = 5
 def analyse_log(path):
+    print("Report for", path )
     count = 0
     failed = 0
     attempts = Counter()
@@ -19,6 +20,7 @@ def analyse_log(path):
         print(ip, "-", total, "failed attempts")
         if total >= THRESHOLD:
             print("ALERT: possible brute-force attack from", ip)     
+analyse_log("samples/auth2.log")
 analyse_log("samples/auth.log")
         
 
