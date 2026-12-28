@@ -31,7 +31,7 @@ MONTHS = dict(
 )
 SIGN_IN = re.compile(
     r"^(?P<time>[A-Z][a-z]{2}\s+\d{1,2} \d{2}:\d{2}:\d{2})\s+"
-    r"\S+\s+sshd(?:-session)?(?:\[\d+\])?: "
+    r"(?P<host>\S+)\s+sshd(?:-session)?(?:\[\d+\])?: "
     r"(?P<kind>Failed password|Accepted \S+) for "
     r"(?:invalid user )?(?P<user>\S+) from (?P<ip>\S+) port \d+(?: ssh2)?\s*$"
 )
@@ -54,6 +54,7 @@ def parse_failed_sign_in(line):
     fields = parse_sign_in(line)
     if fields is None or fields.pop("kind") != "Failed password":
         return None
+    fields.pop("host")
     return fields
 
 
@@ -102,7 +103,7 @@ class SignInWindow:
                 self.by_account[previous_account] -= 1
 
         ip, user = event["ip"], event["user"]
-        account = (ip, user)
+        account = (ip, event["host"], user)
         if event["kind"] == "Failed password":
             self.failures.append((timestamp, line_number, account))
             self.by_ip[ip] += 1

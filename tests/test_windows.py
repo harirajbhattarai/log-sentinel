@@ -62,6 +62,19 @@ def test_year_rollover_keeps_rolling_window(tmp_path):
     assert report["skipped_timestamps"] == 0
 
 
+def test_shared_username_on_another_host_does_not_create_a_success_alert(tmp_path):
+    log = tmp_path / "aggregated.log"
+    log.write_text(
+        "Dec 14 09:00:00 alpha sshd[123]: Failed password for demo from 192.0.2.10 port 43210 ssh2\n"
+        "Dec 14 09:00:01 alpha sshd[123]: Failed password for demo from 192.0.2.10 port 43210 ssh2\n"
+        "Dec 14 09:00:02 beta sshd[123]: Accepted password for demo from 192.0.2.10 port 43210 ssh2\n",
+        encoding="utf-8",
+    )
+    report = analyse_log(log, threshold=2)
+    assert report["burst_ips"] == ["192.0.2.10"]
+    assert report["success_after_failures"] == []
+
+
 def test_skipped_timestamp_still_contributes_to_file_totals(tmp_path):
     ip = "203.0.113.15"
     log = sample_log(
